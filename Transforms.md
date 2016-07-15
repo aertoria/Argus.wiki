@@ -361,13 +361,13 @@ Output:
 
 
 ##CONSECUTIVE
-Returns all data points that are consecutive. The first interval parameter defines the threshold of consecutivity that you want to collect. Any continuous data points whose connected time window larger than this threshold will be collected. The second internal parameter is the by default data point density on the time series. 
+Returns all data points that are consecutive. The first interval parameter defines the threshold of consecutivity that you want to collect. It is the minimum connecting distance that intent to filter. Any continuous data points whose connected time window larger than this threshold will be collected. The second internal parameter is the by default data point density on the time series. 
 
 ```java
 CONSECUTIVE(,time_series>,$interval,$interval)
 ```
 
-#####`Example: CONSECUTIVE(-1d:scope:metric:avg:4h-avg,$3s,$1s)`
+#####`Example: CONSECUTIVE(-1d:scope:metric:avg:4h-avg,$2s,$1s)`
 
 ```javascript
 Input:
@@ -1065,7 +1065,7 @@ Output:
 ```
 
 ##DOWNSAMPLE
-Down samples one or more metrics. The downsampler expression supplied is the standard metric downsampler consisting of the aggregation function and period. For example, '1s-avg'.
+Down samples one or more metrics. The downsampler expression supplied is the standard metric downsampler consisting of the aggregation function and period. For example, '1s-avg', '1h-count' etc
 
 ```java
 DOWNSAMPLE(<time_series>[,<time_series>]*,$downsampler)
@@ -1833,3 +1833,78 @@ Input:
 }]
 
 Output:
+[{
+  "scope": "scope",
+  "metric": "metric",
+  "tags": {},
+  "namespace": null,
+  "datapoints": {
+    "1444622400000": null,
+    "1444636800000": "459.0",
+    "1444651200000": "471.5",
+    "1444665600000": "578.5",
+    "1444680000000": "583.0",
+    "1444694400000": "386.5"
+  }
+}]
+```
+
+
+##SUM
+Calculates an arithmetic sum. If no added is provided, the data point values of each time stamp are summed if they share a common timestamp. If an addend is provided as value, it is added to each overlapping data point in the set of input metrics.  If an addend is provided as 'union', it is added to each data point in the set of input metrics, regardless overlapping or not. 
+
+```java
+SUM(<time_series>[,<time_series>]*,$addend)
+```
+```java
+SUM(<time_series>[,<time_series>]*)
+```
+
+#####`Example: SUM(-1d:scope:metricA:avg:4h-avg,-d:scope:metricB:avg:4h-avg)`
+
+```java
+Input:
+[{
+  "scope": "scope",
+  "metric": "metricA",
+  "tags": {},
+  "namespace": null,
+  "datapoints": {
+    "1444377600000": "1",
+    "1444392000000": "2",
+    "1444406400000": "3",
+    "1444420800000": "4",
+    "1444435200000": "5",
+    "1444449600000": "6"
+  }
+},{
+  "scope": "scope",
+  "metric": "metricB",
+  "tags": {},
+  "namespace": null,
+  "datapoints": {
+    "1444377600000": "1",
+    "1444392000000": "1",
+    "1444406400000": "1",
+    "1444420800000": "1",
+    "1444435200000": "1",
+    "1444449600000": "1"
+  }
+}]
+
+Output:
+[{
+  "scope": "SUM",
+  "metric": "metricA",
+  "tags": {},
+  "namespace": null,
+  "datapoints": {
+    "1444377600000": "2",
+    "1444392000000": "3",
+    "1444406400000": "4",
+    "1444420800000": "5",
+    "1444435200000": "6",
+    "1444449600000": "7"
+  }
+}]
+```
